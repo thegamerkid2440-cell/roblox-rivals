@@ -1,113 +1,1203 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Arena Strike</title>
-<link rel="stylesheet" href="style.css">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<title>Arena Strike 3D</title>
+
+<style>
+*{
+box-sizing:border-box;
+user-select:none;
+}
+
+body{
+margin:0;
+overflow:hidden;
+background:#080a0d;
+font-family:Arial,sans-serif;
+color:white;
+}
+
+canvas{
+display:block;
+}
+
+#menu{
+position:fixed;
+z-index:20;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+background:
+linear-gradient(#101722cc,#050609ee);
+}
+
+#menu h1{
+font-size:48px;
+letter-spacing:4px;
+margin:0;
+}
+
+#menu p{
+opacity:.7;
+margin-bottom:25px;
+}
+
+button{
+border:0;
+border-radius:12px;
+padding:15px 25px;
+margin:7px;
+font-size:17px;
+font-weight:bold;
+background:#277cff;
+color:white;
+}
+
+button:active{
+transform:scale(.95);
+}
+
+.panel{
+position:fixed;
+z-index:30;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+width:min(92vw,500px);
+padding:25px;
+border-radius:20px;
+background:#141922f5;
+border:1px solid #465064;
+text-align:center;
+}
+
+.hidden{
+display:none!important;
+}
+
+#hud{
+position:fixed;
+z-index:10;
+inset:0;
+pointer-events:none;
+}
+
+#top{
+display:flex;
+justify-content:space-between;
+padding:18px;
+font-weight:bold;
+}
+
+#crosshair{
+position:absolute;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+font-size:28px;
+}
+
+#health{
+position:absolute;
+bottom:25px;
+left:20px;
+font-size:22px;
+}
+
+#ammo{
+position:absolute;
+bottom:25px;
+right:20px;
+font-size:25px;
+}
+
+#weapon{
+position:absolute;
+bottom:60px;
+right:20px;
+}
+
+#mobile{
+position:fixed;
+z-index:15;
+inset:0;
+pointer-events:none;
+}
+
+.mobileButton{
+pointer-events:auto;
+position:absolute;
+width:72px;
+height:72px;
+border-radius:50%;
+background:#ffffff25;
+border:2px solid #ffffff66;
+color:white;
+}
+
+#fire{
+right:25px;
+bottom:120px;
+background:#e33a3a88;
+}
+
+#reload{
+right:110px;
+bottom:35px;
+}
+
+#jump{
+right:25px;
+bottom:25px;
+}
+
+#joystick{
+pointer-events:auto;
+position:absolute;
+left:25px;
+bottom:30px;
+width:140px;
+height:140px;
+border-radius:50%;
+background:#ffffff15;
+border:2px solid #ffffff55;
+}
+
+#stick{
+position:absolute;
+left:42px;
+top:42px;
+width:55px;
+height:55px;
+border-radius:50%;
+background:#ffffff55;
+}
+
+#info{
+position:absolute;
+top:70px;
+left:50%;
+transform:translateX(-50%);
+opacity:.8;
+font-size:14px;
+}
+</style>
 </head>
 
 <body>
 
 <div id="menu">
-    <h1>ARENA STRIKE</h1>
-    <p>Fast Arena Combat</p>
 
-    <button onclick="enterLobby()">PLAY</button>
-    <button onclick="openPrivate()">🔒 PRIVATE SERVER</button>
-    <button onclick="enterPractice()">🎯 PRACTICE</button>
-    <button onclick="enterDuo()">⚔️ DUOS</button>
+<h1>ARENA STRIKE 3D</h1>
+
+<p>Fast-paced 3D arena combat</p>
+
+<button onclick="startGame(false)">
+🖥️ PC
+</button>
+
+<button onclick="startGame(true)">
+📱 Mobile 2
+</button>
+
+<button onclick="showPrivate()">
+🔒 PRIVATE SERVER
+</button>
+
+<button onclick="startPractice()">
+🎯 PRACTICE
+</button>
+
 </div>
 
-<div id="privateMenu" class="panel hidden">
-    <h2>Create Private Server?</h2>
-    <p>You will enter your own private room.</p>
+<div id="private" class="panel hidden">
 
-    <label>Player Limit</label>
-    <input id="playerLimit" type="number" value="8" min="1" max="1000000">
+<h2>Create Private Server</h2>
 
-    <label>Map</label>
-    <select id="mapSelect">
-        <option>Arena</option>
-        <option>Shooting Range</option>
-        <option>Warehouse</option>
-    </select>
+<p>Your private room</p>
 
-    <label>
-        <input id="soloMode" type="checkbox" checked>
-        Solo
-    </label>
+<label>Player Limit</label>
 
-    <label>Match Time</label>
-    <select id="timeSelect">
-        <option value="120">2 Minutes</option>
-        <option value="600">10 Minutes</option>
-        <option value="1800">30 Minutes</option>
-        <option value="0">Unlimited</option>
-    </select>
+<input
+id="limit"
+type="number"
+min="1"
+max="1000000"
+value="8"
+style="width:100%;padding:10px;margin:8px 0"
+>
 
-    <label>
-        <input id="outBounds" type="checkbox">
-        Allow Out of Bounds
-    </label>
+<br>
 
-    <button onclick="createPrivate()">CREATE SERVER</button>
-    <button class="cancel" onclick="closePanels()">CANCEL</button>
+<button onclick="createPrivate()">
+CREATE
+</button>
+
+<button onclick="closePrivate()">
+CANCEL
+</button>
+
 </div>
-
-<div id="lobby" class="panel hidden">
-    <h1>🏢 LOBBY</h1>
-
-    <div class="lobbyGrid">
-        <button onclick="enterPractice()">🎯 SHOOTING RANGE</button>
-        <button onclick="enterDuo()">⚔️ DUOS</button>
-        <button onclick="enterGame()">🔫 START MATCH</button>
-        <button onclick="jumpPad()">⬆️ JUMP PAD</button>
-    </div>
-
-    <h2>Weapons</h2>
-    <button onclick="equip('Steel Blade')">⚔️ Steel Blade</button>
-    <button onclick="equip('Blaster')">🔫 Blaster</button>
-    <button onclick="equip('Rifle')">🔫 Rifle</button>
-
-    <p id="lobbyStatus">Welcome to the lobby!</p>
-</div>
-
-<canvas id="game"></canvas>
 
 <div id="hud" class="hidden">
-    <div id="top">
-        <span id="modeText">MATCH</span>
-        <span id="timer">02:00</span>
-        <span id="kills">KILLS: 0</span>
-    </div>
 
-    <div id="crosshair">+</div>
-
-    <div id="health">❤️ 100</div>
-    <div id="weapon">🔫 Blaster</div>
-    <div id="ammo">12 / 60</div>
+<div id="top">
+<span id="mode">LOBBY</span>
+<span id="timer">∞</span>
+<span id="kills">KILLS: 0</span>
 </div>
 
-<div id="mobileControls" class="hidden">
+<div id="crosshair">+</div>
 
-    <div id="joystick">
-        <div id="stick"></div>
-    </div>
+<div id="health">❤️ 100</div>
 
-    <button id="fire">FIRE</button>
-    <button id="reload">↻</button>
-    <button id="jump">↑</button>
-    <button id="switchWeapon">🔄</button>
+<div id="ammo">12 / 60</div>
+
+<div id="weapon">
+🔫 Blaster
+</div>
+
+<div id="info">
+WASD • Mouse • Click
+</div>
 
 </div>
 
-<div id="gameOver" class="panel hidden">
-    <h1 id="result">MATCH OVER</h1>
-    <button onclick="enterLobby()">BACK TO LOBBY</button>
-    <button onclick="enterGame()">PLAY AGAIN</button>
+<div id="mobile" class="hidden">
+
+<div id="joystick">
+<div id="stick"></div>
 </div>
 
-<script src="game.js"></script>
+<button id="fire" class="mobileButton">
+FIRE
+</button>
+
+<button id="reload" class="mobileButton">
+↻
+</button>
+
+<button id="jump" class="mobileButton">
+↑
+</button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.min.js"></script>
+
+<script>
+
+let scene;
+let camera;
+let renderer;
+
+let player;
+
+let enemies=[];
+
+let keys={};
+
+let mobile=false;
+
+let health=100;
+
+let ammo=12;
+
+let reserve=60;
+
+let kills=0;
+
+let weapon="Blaster";
+
+let running=false;
+
+let clock=new THREE.Clock();
+
+const speed=0.12;
+
+
+/* -----------------------
+SCENE
+----------------------- */
+
+function createScene(){
+
+scene=new THREE.Scene();
+
+scene.background=new THREE.Color(0x10151d);
+
+scene.fog=new THREE.Fog(
+0x10151d,
+10,
+70
+);
+
+camera=new THREE.PerspectiveCamera(
+75,
+innerWidth/innerHeight,
+0.1,
+1000
+);
+
+camera.position.set(
+0,
+2,
+8
+);
+
+renderer=new THREE.WebGLRenderer({
+antialias:true
+});
+
+renderer.setSize(
+innerWidth,
+innerHeight
+);
+
+renderer.setPixelRatio(
+Math.min(devicePixelRatio,2)
+);
+
+document.body.appendChild(renderer.domElement);
+
+
+/* LIGHT */
+
+const ambient=
+new THREE.AmbientLight(
+0xffffff,
+0.7
+);
+
+scene.add(ambient);
+
+const light=
+new THREE.DirectionalLight(
+0xffffff,
+1
+);
+
+light.position.set(
+10,
+20,
+10
+);
+
+scene.add(light);
+
+
+/* FLOOR */
+
+const floorGeo=
+new THREE.BoxGeometry(
+100,
+0.5,
+100
+);
+
+const floorMat=
+new THREE.MeshStandardMaterial({
+color:0x252c36
+});
+
+const floor=
+new THREE.Mesh(
+floorGeo,
+floorMat
+);
+
+floor.position.y=-0.25;
+
+scene.add(floor);
+
+
+/* WALLS */
+
+makeWall(
+0,
+5,
+-30,
+60,
+10,
+1
+);
+
+makeWall(
+0,
+5,
+30,
+60,
+10,
+1
+);
+
+makeWall(
+-30,
+5,
+0,
+1,
+10,
+60
+);
+
+makeWall(
+30,
+5,
+0,
+1,
+10,
+60
+);
+
+
+/* LOBBY STRUCTURES */
+
+makeBuilding(
+-10,
+2,
+-10,
+10,
+4,
+6
+);
+
+makeBuilding(
+10,
+2,
+-10,
+10,
+4,
+6
+);
+
+
+/* SHOOTING RANGE */
+
+for(let i=0;i<5;i++){
+
+makeTarget(
+-12+i*6,
+2,
+-22
+);
+
+}
+
+
+/* JUMP PAD */
+
+const padGeo=
+new THREE.CylinderGeometry(
+2,
+2,
+0.3,
+32
+);
+
+const padMat=
+new THREE.MeshStandardMaterial({
+color:0x00ccff,
+emissive:0x004466
+});
+
+const pad=
+new THREE.Mesh(
+padGeo,
+padMat
+);
+
+pad.position.set(
+0,
+0.15,
+10
+);
+
+scene.add(pad);
+
+
+/* PLAYER */
+
+player=new THREE.Object3D();
+
+player.position.set(
+0,
+2,
+10
+);
+
+scene.add(player);
+
+player.add(camera);
+
+}
+
+
+/* -----------------------
+BUILDINGS
+----------------------- */
+
+function makeWall(
+x,y,z,
+w,h,d
+){
+
+const geo=
+new THREE.BoxGeometry(
+w,h,d
+);
+
+const mat=
+new THREE.MeshStandardMaterial({
+color:0x3c4654
+});
+
+const mesh=
+new THREE.Mesh(
+geo,
+mat
+);
+
+mesh.position.set(
+x,y,z
+);
+
+scene.add(mesh);
+
+}
+
+
+function makeBuilding(
+x,y,z,
+w,h,d
+){
+
+const geo=
+new THREE.BoxGeometry(
+w,h,d
+);
+
+const mat=
+new THREE.MeshStandardMaterial({
+color:0x536071
+});
+
+const mesh=
+new THREE.Mesh(
+geo,
+mat
+);
+
+mesh.position.set(
+x,y,z
+);
+
+scene.add(mesh);
+
+}
+
+
+function makeTarget(
+x,y,z
+){
+
+const geo=
+new THREE.CylinderGeometry(
+1,
+1,
+3,
+16
+);
+
+const mat=
+new THREE.MeshStandardMaterial({
+color:0xff3333
+});
+
+const target=
+new THREE.Mesh(
+geo,
+mat
+);
+
+target.position.set(
+x,y,z
+);
+
+scene.add(target);
+
+}
+
+
+/* -----------------------
+ENEMIES
+----------------------- */
+
+function spawnEnemies(){
+
+enemies=[];
+
+for(let i=0;i<6;i++){
+
+const geo=
+new THREE.BoxGeometry(
+1.2,
+2,
+1.2
+);
+
+const mat=
+new THREE.MeshStandardMaterial({
+color:0xff3333
+});
+
+const enemy=
+new THREE.Mesh(
+geo,
+mat
+);
+
+enemy.position.set(
+(Math.random()-0.5)*30,
+1,
+(Math.random()-0.5)*25
+);
+
+enemy.userData.health=100;
+
+scene.add(enemy);
+
+enemies.push(enemy);
+
+}
+
+}
+
+
+/* -----------------------
+START
+----------------------- */
+
+function startGame(isMobile){
+
+mobile=isMobile;
+
+hideMenu();
+
+createScene();
+
+spawnEnemies();
+
+running=true;
+
+document.getElementById(
+"hud"
+).classList.remove("hidden");
+
+if(mobile){
+
+document.getElementById(
+"mobile"
+).classList.remove("hidden");
+
+}
+
+if(!mobile){
+
+renderer.domElement.requestPointerLock();
+
+}
+
+animate();
+
+}
+
+
+/* -----------------------
+PRACTICE
+----------------------- */
+
+function startPractice(){
+
+startGame(mobile);
+
+document.getElementById(
+"mode"
+).textContent="SHOOTING RANGE";
+
+}
+
+
+/* -----------------------
+PRIVATE
+----------------------- */
+
+function showPrivate(){
+
+document.getElementById(
+"private"
+).classList.remove("hidden");
+
+}
+
+
+function closePrivate(){
+
+document.getElementById(
+"private"
+).classList.add("hidden");
+
+}
+
+
+function createPrivate(){
+
+const limit=
+Math.min(
+1000000,
+Math.max(
+1,
+Number(
+document.getElementById(
+"limit"
+).value
+)
+)
+);
+
+closePrivate();
+
+alert(
+"Private server created!\n\n"+
+"Player limit: "+
+limit.toLocaleString()+
+"\n\nYou are alone in the room."
+);
+
+startGame(mobile);
+
+document.getElementById(
+"mode"
+).textContent="PRIVATE";
+
+}
+
+
+/* -----------------------
+MENU
+----------------------- */
+
+function hideMenu(){
+
+document.getElementById(
+"menu"
+).style.display="none";
+
+}
+
+
+/* -----------------------
+KEYBOARD
+----------------------- */
+
+document.addEventListener(
+"keydown",
+e=>{
+
+keys[
+e.key.toLowerCase()
+]=true;
+
+if(e.key.toLowerCase()==="r"){
+
+reload();
+
+}
+
+}
+);
+
+document.addEventListener(
+"keyup",
+e=>{
+
+keys[
+e.key.toLowerCase()
+]=false;
+
+}
+);
+
+
+/* -----------------------
+MOUSE
+----------------------- */
+
+document.addEventListener(
+"mousemove",
+e=>{
+
+if(
+document.pointerLockElement===
+renderer?.domElement
+){
+
+player.rotation.y -=
+e.movementX*0.002;
+
+camera.rotation.x -=
+e.movementY*0.002;
+
+camera.rotation.x=
+Math.max(
+-1.4,
+Math.min(
+1.4,
+camera.rotation.x
+)
+);
+
+}
+
+}
+);
+
+
+/* -----------------------
+SHOOT
+----------------------- */
+
+document.addEventListener(
+"mousedown",
+e=>{
+
+if(
+running &&
+!mobile &&
+e.button===0
+){
+
+shoot();
+
+}
+
+}
+);
+
+
+function shoot(){
+
+if(weapon!=="Steel Blade"){
+
+if(ammo<=0){
+
+reload();
+
+return;
+
+}
+
+ammo--;
+
+}
+
+const raycaster=
+new THREE.Raycaster();
+
+raycaster.setFromCamera(
+new THREE.Vector2(0,0),
+camera
+);
+
+const hits=
+raycaster.intersectObjects(
+enemies
+);
+
+if(hits.length){
+
+const enemy=
+hits[0].object;
+
+enemy.userData.health-=
+weapon==="Steel Blade"
+?9999
+:40;
+
+if(
+enemy.userData.health<=0
+){
+
+kills++;
+
+enemy.position.set(
+(Math.random()-0.5)*30,
+1,
+(Math.random()-0.5)*25
+);
+
+enemy.userData.health=100;
+
+}
+
+}
+
+updateHUD();
+
+}
+
+
+/* -----------------------
+RELOAD
+----------------------- */
+
+function reload(){
+
+if(
+ammo>=12 ||
+reserve<=0
+){
+
+return;
+
+}
+
+const needed=
+12-ammo;
+
+const amount=
+Math.min(
+needed,
+reserve
+);
+
+ammo+=amount;
+
+reserve-=amount;
+
+updateHUD();
+
+}
+
+
+/* -----------------------
+MOVEMENT
+----------------------- */
+
+function update(){
+
+if(!running)return;
+
+const direction=
+new THREE.Vector3();
+
+if(keys["w"])
+direction.z-=1;
+
+if(keys["s"])
+direction.z+=1;
+
+if(keys["a"])
+direction.x-=1;
+
+if(keys["d"])
+direction.x+=1;
+
+direction.normalize();
+
+direction.applyQuaternion(
+new THREE.Quaternion()
+.setFromAxisAngle(
+new THREE.Vector3(0,1,0),
+player.rotation.y
+)
+);
+
+player.position.addScaledVector(
+direction,
+speed
+);
+
+
+/* ENEMY AI */
+
+for(const enemy of enemies){
+
+const distance=
+enemy.position.distanceTo(
+player.position
+);
+
+if(distance>2){
+
+enemy.lookAt(
+player.position
+);
+
+enemy.translateZ(
+0.02
+);
+
+}
+
+if(distance<2){
+
+health-=0.1;
+
+}
+
+}
+
+if(health<=0){
+
+health=100;
+
+player.position.set(
+0,2,10
+);
+
+}
+
+
+/* JUMP PAD */
+
+if(
+Math.abs(player.position.x)<2 &&
+Math.abs(player.position.z-10)<2
+){
+
+player.position.y=
+THREE.MathUtils.lerp(
+player.position.y,
+7,
+0.08
+);
+
+}else{
+
+player.position.y=
+THREE.MathUtils.lerp(
+player.position.y,
+2,
+0.08
+);
+
+}
+
+updateHUD();
+
+}
+
+
+/* -----------------------
+HUD
+----------------------- */
+
+function updateHUD(){
+
+document.getElementById(
+"health"
+).textContent=
+"❤️ "+
+Math.floor(health);
+
+document.getElementById(
+"ammo"
+).textContent=
+weapon==="Steel Blade"
+?"∞"
+:
+ammo+
+" / "+
+reserve;
+
+document.getElementById(
+"kills"
+).textContent=
+"KILLS: "+
+kills;
+
+document.getElementById(
+"weapon"
+).textContent=
+weapon;
+
+}
+
+
+/* -----------------------
+MOBILE
+----------------------- */
+
+document.getElementById(
+"fire"
+).addEventListener(
+"touchstart",
+e=>{
+
+e.preventDefault();
+
+shoot();
+
+}
+);
+
+
+document.getElementById(
+"reload"
+).addEventListener(
+"touchstart",
+e=>{
+
+e.preventDefault();
+
+reload();
+
+}
+);
+
+
+document.getElementById(
+"jump"
+).addEventListener(
+"touchstart",
+e=>{
+
+e.preventDefault();
+
+player.position.y+=2;
+
+}
+);
+
+
+/* -----------------------
+ANIMATION
+----------------------- */
+
+function animate(){
+
+if(!running)return;
+
+requestAnimationFrame(
+animate
+);
+
+update();
+
+renderer.render(
+scene,
+camera
+);
+
+}
+
+</script>
+
 </body>
 </html>
