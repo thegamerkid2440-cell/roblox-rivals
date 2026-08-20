@@ -1,0 +1,213 @@
+* {
+    box-sizing: border-box;
+    user-select: none;
+    touch-action: none;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #090b0f;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+}
+
+button {
+    border: 0;
+    border-radius: 12px;
+    padding: 15px 22px;
+    margin: 7px;
+    background: #277cff;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+.cancel {
+    background: #444;
+}
+
+#menu {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background:
+        radial-gradient(circle at center,#243650,#090b0f 65%);
+}
+
+#menu h1 {
+    font-size: 48px;
+    margin: 0;
+    letter-spacing: 3px;
+}
+
+#menu p {
+    opacity: .7;
+    margin-bottom: 30px;
+}
+
+.panel {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    width: min(92vw,500px);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 25px;
+    border-radius: 20px;
+    background: rgba(18,22,30,.97);
+    border: 1px solid #394555;
+    box-shadow: 0 20px 70px #000;
+    text-align: center;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.panel input,
+.panel select {
+    display: block;
+    width: 100%;
+    margin: 10px 0 18px;
+    padding: 13px;
+    border-radius: 10px;
+    border: 1px solid #555;
+    background: #11151c;
+    color: white;
+    font-size: 16px;
+}
+
+.panel label {
+    display: block;
+    text-align: left;
+    margin-top: 10px;
+}
+
+.lobbyGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+#hud {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+#top {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+#crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 28px;
+}
+
+#health {
+    position: absolute;
+    left: 20px;
+    bottom: 25px;
+    font-size: 22px;
+}
+
+#weapon {
+    position: absolute;
+    left: 20px;
+    bottom: 60px;
+}
+
+#ammo {
+    position: absolute;
+    right: 20px;
+    bottom: 25px;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+#mobileControls {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+}
+
+#mobileControls button {
+    pointer-events: auto;
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    padding: 0;
+    background: rgba(255,255,255,.18);
+    border: 2px solid rgba(255,255,255,.4);
+}
+
+#fire {
+    right: 25px;
+    bottom: 115px;
+    background: rgba(220,40,40,.55) !important;
+}
+
+#reload {
+    right: 110px;
+    bottom: 35px;
+}
+
+#jump {
+    right: 25px;
+    bottom: 25px;
+}
+
+#switchWeapon {
+    right: 110px;
+    bottom: 120px;
+}
+
+#joystick {
+    pointer-events: auto;
+    position: absolute;
+    left: 25px;
+    bottom: 30px;
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1);
+}
+
+#stick {
+    position: absolute;
+    width: 55px;
+    height: 55px;
+    left: 38px;
+    top: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.35);
+}
