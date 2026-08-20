@@ -2,646 +2,112 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Arena Strike</title>
-
-<style>
-* {
-  box-sizing: border-box;
-  touch-action: none;
-  user-select: none;
-}
-
-body {
-  margin: 0;
-  overflow: hidden;
-  background: #111;
-  font-family: Arial, sans-serif;
-  color: white;
-}
-
-canvas {
-  display: block;
-  width: 100vw;
-  height: 100vh;
-  background: #20252b;
-}
-
-#menu {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: #101216;
-  z-index: 20;
-}
-
-#menu h1 {
-  font-size: 42px;
-  margin: 0 0 10px;
-}
-
-#menu p {
-  opacity: .7;
-}
-
-.menuButton {
-  width: 230px;
-  padding: 16px;
-  margin: 8px;
-  border: 0;
-  border-radius: 12px;
-  background: #2d7cff;
-  color: white;
-  font-size: 19px;
-  font-weight: bold;
-}
-
-#hud {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
-}
-
-#health {
-  position: absolute;
-  left: 20px;
-  bottom: 25px;
-  font-size: 20px;
-  font-weight: bold;
-}
-
-#ammo {
-  position: absolute;
-  right: 20px;
-  bottom: 25px;
-  font-size: 25px;
-  font-weight: bold;
-}
-
-#timer {
-  position: absolute;
-  top: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 25px;
-  font-weight: bold;
-}
-
-#score {
-  position: absolute;
-  top: 18px;
-  left: 20px;
-  font-size: 18px;
-}
-
-#crosshair {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  transform: translate(-50%, -50%);
-}
-
-#crosshair::before,
-#crosshair::after {
-  content: "";
-  position: absolute;
-  background: white;
-}
-
-#crosshair::before {
-  width: 18px;
-  height: 2px;
-  top: 8px;
-}
-
-#crosshair::after {
-  width: 2px;
-  height: 18px;
-  left: 8px;
-}
-
-/* Mobile 2 controls */
-
-#mobileControls {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-}
-
-.mobileButton {
-  pointer-events: auto;
-  position: absolute;
-  border: 2px solid rgba(255,255,255,.5);
-  background: rgba(255,255,255,.15);
-  color: white;
-  border-radius: 50%;
-  width: 70px;
-  height: 70px;
-  font-weight: bold;
-}
-
-#fire {
-  right: 25px;
-  bottom: 100px;
-  background: rgba(255,50,50,.45);
-}
-
-#reload {
-  right: 110px;
-  bottom: 30px;
-}
-
-#jump {
-  right: 25px;
-  bottom: 20px;
-}
-
-#joystick {
-  pointer-events: auto;
-  position: absolute;
-  left: 25px;
-  bottom: 35px;
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.12);
-  border: 2px solid rgba(255,255,255,.3);
-}
-
-#stick {
-  position: absolute;
-  width: 55px;
-  height: 55px;
-  left: 37px;
-  top: 37px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.35);
-}
-
-#gameOver {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: rgba(0,0,0,.8);
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-}
-
-#gameOver h2 {
-  font-size: 42px;
-}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <div id="menu">
-  <h1>ARENA STRIKE</h1>
-  <p>Fast-paced browser arena shooter</p>
+    <h1>ARENA STRIKE</h1>
+    <p>Fast Arena Combat</p>
 
-  <button class="menuButton" onclick="startGame('pc')">
-    🖥️ PC
-  </button>
+    <button onclick="enterLobby()">PLAY</button>
+    <button onclick="openPrivate()">🔒 PRIVATE SERVER</button>
+    <button onclick="enterPractice()">🎯 PRACTICE</button>
+    <button onclick="enterDuo()">⚔️ DUOS</button>
+</div>
 
-  <button class="menuButton" onclick="startGame('mobile2')">
-    📱 Mobile 2
-  </button>
+<div id="privateMenu" class="panel hidden">
+    <h2>Create Private Server?</h2>
+    <p>You will enter your own private room.</p>
+
+    <label>Player Limit</label>
+    <input id="playerLimit" type="number" value="8" min="1" max="1000000">
+
+    <label>Map</label>
+    <select id="mapSelect">
+        <option>Arena</option>
+        <option>Shooting Range</option>
+        <option>Warehouse</option>
+    </select>
+
+    <label>
+        <input id="soloMode" type="checkbox" checked>
+        Solo
+    </label>
+
+    <label>Match Time</label>
+    <select id="timeSelect">
+        <option value="120">2 Minutes</option>
+        <option value="600">10 Minutes</option>
+        <option value="1800">30 Minutes</option>
+        <option value="0">Unlimited</option>
+    </select>
+
+    <label>
+        <input id="outBounds" type="checkbox">
+        Allow Out of Bounds
+    </label>
+
+    <button onclick="createPrivate()">CREATE SERVER</button>
+    <button class="cancel" onclick="closePanels()">CANCEL</button>
+</div>
+
+<div id="lobby" class="panel hidden">
+    <h1>🏢 LOBBY</h1>
+
+    <div class="lobbyGrid">
+        <button onclick="enterPractice()">🎯 SHOOTING RANGE</button>
+        <button onclick="enterDuo()">⚔️ DUOS</button>
+        <button onclick="enterGame()">🔫 START MATCH</button>
+        <button onclick="jumpPad()">⬆️ JUMP PAD</button>
+    </div>
+
+    <h2>Weapons</h2>
+    <button onclick="equip('Steel Blade')">⚔️ Steel Blade</button>
+    <button onclick="equip('Blaster')">🔫 Blaster</button>
+    <button onclick="equip('Rifle')">🔫 Rifle</button>
+
+    <p id="lobbyStatus">Welcome to the lobby!</p>
 </div>
 
 <canvas id="game"></canvas>
 
-<div id="hud">
-  <div id="timer">02:00</div>
-  <div id="score">Kills: 0</div>
-  <div id="health">❤️ 100</div>
-  <div id="ammo">🔫 12 / 60</div>
-  <div id="crosshair"></div>
+<div id="hud" class="hidden">
+    <div id="top">
+        <span id="modeText">MATCH</span>
+        <span id="timer">02:00</span>
+        <span id="kills">KILLS: 0</span>
+    </div>
+
+    <div id="crosshair">+</div>
+
+    <div id="health">❤️ 100</div>
+    <div id="weapon">🔫 Blaster</div>
+    <div id="ammo">12 / 60</div>
 </div>
 
-<div id="mobileControls">
+<div id="mobileControls" class="hidden">
 
-  <div id="joystick">
-    <div id="stick"></div>
-  </div>
+    <div id="joystick">
+        <div id="stick"></div>
+    </div>
 
-  <button class="mobileButton" id="fire">
-    FIRE
-  </button>
-
-  <button class="mobileButton" id="reload">
-    ↻
-  </button>
-
-  <button class="mobileButton" id="jump">
-    ↑
-  </button>
+    <button id="fire">FIRE</button>
+    <button id="reload">↻</button>
+    <button id="jump">↑</button>
+    <button id="switchWeapon">🔄</button>
 
 </div>
 
-<div id="gameOver">
-  <h2 id="gameOverText">MATCH OVER</h2>
-  <button class="menuButton" onclick="location.reload()">
-    PLAY AGAIN
-  </button>
+<div id="gameOver" class="panel hidden">
+    <h1 id="result">MATCH OVER</h1>
+    <button onclick="enterLobby()">BACK TO LOBBY</button>
+    <button onclick="enterGame()">PLAY AGAIN</button>
 </div>
 
-<script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-
-let width;
-let height;
-
-function resize() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
-}
-
-window.addEventListener("resize", resize);
-resize();
-
-let gameStarted = false;
-let controlMode = "pc";
-
-let player = {
-  x: 0,
-  y: 0,
-  angle: 0,
-  health: 100,
-  ammo: 12,
-  reserve: 60,
-  kills: 0
-};
-
-let enemies = [];
-
-let keys = {};
-
-let timeLeft = 120;
-
-document.addEventListener("keydown", e => {
-  keys[e.key.toLowerCase()] = true;
-
-  if (e.key.toLowerCase() === "r") {
-    reload();
-  }
-});
-
-document.addEventListener("keyup", e => {
-  keys[e.key.toLowerCase()] = false;
-});
-
-function startGame(mode) {
-  controlMode = mode;
-  gameStarted = true;
-
-  document.getElementById("menu").style.display = "none";
-
-  if (mode === "mobile2") {
-    document.getElementById("mobileControls").style.display = "block";
-  }
-
-  spawnEnemies();
-
-  gameLoop();
-}
-
-function spawnEnemies() {
-  enemies = [];
-
-  for (let i = 0; i < 6; i++) {
-    enemies.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      health: 100,
-      size: 28,
-      speed: 1 + Math.random() * .7
-    });
-  }
-}
-
-function shoot() {
-
-  if (!gameStarted) return;
-
-  if (player.ammo <= 0) {
-    reload();
-    return;
-  }
-
-  player.ammo--;
-
-  let closest = null;
-  let closestDistance = Infinity;
-
-  for (let enemy of enemies) {
-
-    let dx = enemy.x - width / 2;
-    let dy = enemy.y - height / 2;
-
-    let distance = Math.sqrt(dx * dx + dy * dy);
-
-    if (distance < closestDistance) {
-      closestDistance = distance;
-      closest = enemy;
-    }
-  }
-
-  if (closest && closestDistance < 350) {
-
-    closest.health -= 50;
-
-    if (closest.health <= 0) {
-      player.kills++;
-
-      closest.x = Math.random() * width;
-      closest.y = Math.random() * height;
-      closest.health = 100;
-    }
-  }
-}
-
-function reload() {
-
-  if (player.ammo >= 12 || player.reserve <= 0) return;
-
-  let needed = 12 - player.ammo;
-  let amount = Math.min(needed, player.reserve);
-
-  player.ammo += amount;
-  player.reserve -= amount;
-}
-
-document.getElementById("fire").addEventListener("touchstart", e => {
-  e.preventDefault();
-  shoot();
-});
-
-document.getElementById("reload").addEventListener("touchstart", e => {
-  e.preventDefault();
-  reload();
-});
-
-let joystickActive = false;
-
-document.getElementById("joystick").addEventListener("touchstart", () => {
-  joystickActive = true;
-});
-
-document.addEventListener("touchend", () => {
-  joystickActive = false;
-
-  document.getElementById("stick").style.left = "37px";
-  document.getElementById("stick").style.top = "37px";
-});
-
-document.addEventListener("touchmove", e => {
-
-  if (!joystickActive) return;
-
-  let touch = e.touches[0];
-
-  let rect = document
-    .getElementById("joystick")
-    .getBoundingClientRect();
-
-  let x = touch.clientX - rect.left - 65;
-  let y = touch.clientY - rect.top - 65;
-
-  let distance = Math.sqrt(x*x + y*y);
-
-  if (distance > 45) {
-    x = x / distance * 45;
-    y = y / distance * 45;
-  }
-
-  document.getElementById("stick").style.left =
-    (37 + x) + "px";
-
-  document.getElementById("stick").style.top =
-    (37 + y) + "px";
-
-  player.x += x * .08;
-  player.y += y * .08;
-});
-
-function update() {
-
-  if (!gameStarted) return;
-
-  // PC movement
-  if (controlMode === "pc") {
-
-    if (keys["w"]) player.y -= 3;
-    if (keys["s"]) player.y += 3;
-    if (keys["a"]) player.x -= 3;
-    if (keys["d"]) player.x += 3;
-
-    if (keys[" "]) {
-      // jump placeholder
-    }
-  }
-
-  // Keep player inside arena
-  player.x = Math.max(-width/2, Math.min(width/2, player.x));
-  player.y = Math.max(-height/2, Math.min(height/2, player.y));
-
-  // Enemies move toward player
-  for (let enemy of enemies) {
-
-    let targetX = width / 2 + player.x;
-    let targetY = height / 2 + player.y;
-
-    let dx = targetX - enemy.x;
-    let dy = targetY - enemy.y;
-
-    let distance = Math.sqrt(dx*dx + dy*dy);
-
-    if (distance > 100) {
-      enemy.x += dx / distance * enemy.speed;
-      enemy.y += dy / distance * enemy.speed;
-    }
-
-    if (distance < 80) {
-      player.health -= 0.05;
-    }
-  }
-
-  if (player.health <= 0) {
-    endGame("YOU LOST");
-  }
-
-  updateHUD();
-}
-
-function drawArena() {
-
-  ctx.fillStyle = "#20252b";
-  ctx.fillRect(0, 0, width, height);
-
-  // Floor grid
-  ctx.strokeStyle = "#343a42";
-  ctx.lineWidth = 2;
-
-  for (let x = 0; x < width; x += 50) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-    ctx.stroke();
-  }
-
-  for (let y = 0; y < height; y += 50) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
-  }
-
-  // Arena obstacles
-  ctx.fillStyle = "#454d58";
-
-  ctx.fillRect(
-    width / 2 - 220,
-    height / 2 - 40,
-    100,
-    80
-  );
-
-  ctx.fillRect(
-    width / 2 + 120,
-    height / 2 - 40,
-    100,
-    80
-  );
-}
-
-function drawEnemies() {
-
-  for (let enemy of enemies) {
-
-    ctx.fillStyle = "#e53935";
-
-    ctx.beginPath();
-
-    ctx.arc(
-      enemy.x,
-      enemy.y,
-      enemy.size,
-      0,
-      Math.PI * 2
-    );
-
-    ctx.fill();
-
-    // Enemy health
-    ctx.fillStyle = "#111";
-
-    ctx.fillRect(
-      enemy.x - 25,
-      enemy.y - 40,
-      50,
-      6
-    );
-
-    ctx.fillStyle = "#35d16f";
-
-    ctx.fillRect(
-      enemy.x - 25,
-      enemy.y - 40,
-      50 * (enemy.health / 100),
-      6
-    );
-  }
-}
-
-function drawPlayer() {
-
-  ctx.fillStyle = "#2d7cff";
-
-  ctx.beginPath();
-
-  ctx.arc(
-    width / 2,
-    height / 2,
-    20,
-    0,
-    Math.PI * 2
-  );
-
-  ctx.fill();
-}
-
-function updateHUD() {
-
-  document.getElementById("health").textContent =
-    "❤️ " + Math.max(0, Math.floor(player.health));
-
-  document.getElementById("ammo").textContent =
-    "🔫 " + player.ammo + " / " + player.reserve;
-
-  document.getElementById("score").textContent =
-    "Kills: " + player.kills;
-}
-
-function endGame(text) {
-
-  gameStarted = false;
-
-  document.getElementById("gameOver").style.display =
-    "flex";
-
-  document.getElementById("gameOverText").textContent =
-    text;
-}
-
-let lastTime = Date.now();
-
-function gameLoop() {
-
-  if (!gameStarted) return;
-
-  let now = Date.now();
-
-  if (now - lastTime >= 1000) {
-
-    timeLeft--;
-
-    lastTime = now;
-
-    if (timeLeft <= 0) {
-      endGame("TIME'S UP!");
-    }
-  }
-
-  update();
-
-  drawArena();
-  drawEnemies();
-  drawPlayer();
-
-  let minutes = Math.floor(timeLeft / 60);
-  let seconds = timeLeft % 60;
-
-  document.getElementById("timer").textContent =
-    String(minutes).padStart(2, "0") +
-    ":" +
-    String(seconds).padStart(2, "0");
-
-  requestAnimationFrame(gameLoop);
-}
-</script>
-
+<script src="game.js"></script>
 </body>
 </html>
